@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kargo Simülatör</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="rankBox">
+    <div id="rankBadge">🥉</div>
+    <div class="rankInfo">
+      <div id="rankName">Çaylak Kurye</div>
+      <div id="xpBar"><div id="xpFill"></div></div>
+      <div id="xpText"></div>
+    </div>
+  </div>
+  <div id="moneyBox"><div id="money">₺0</div><div id="deliv"></div></div>
+  <div id="objective"></div>
+  <div id="orders"></div>
+  <div id="mapBox">
+    <canvas id="minimap" width="200" height="200"></canvas>
+    <div id="clock"></div>
+  </div>
+  <div id="prompt"></div>
+  <div id="hint"></div>
+  <div id="speedo"></div>
+  <div id="toasts"></div>
+</div>
+
+<div id="startScreen" class="overlay">
+  <div class="panel start">
+    <h1>📦 KARGO SİMÜLATÖR</h1>
+    <p class="sub">Depodan paketi al, minibüse yükle, şehirde doğru kapıya teslim et. Rütbe atla, şehrin kargo efsanesi ol.</p>
+    <div class="cols">
+      <div>
+        <h3>Yürürken</h3>
+        <p><b>W A S D</b> yürü · <b>Shift</b> koş<br><b>Fare sürükle</b> kamerayı çevir<br><b>E</b> etkileşim (paket al / yükle / teslim et / bin)</p>
+      </div>
+      <div>
+        <h3>Sürerken</h3>
+        <p><b>W / S</b> gaz / fren-geri · <b>A / D</b> direksiyon<br><b>Space</b> el freni · <b>H</b> korna<br><b>E</b> araçtan in</p>
+      </div>
+    </div>
+    <p class="small"><b>P / Esc</b> duraklat · <b>M</b> ses · Depodaki <b>Garaj Terminali</b>nden aracını geliştir.</p>
+    <div class="btns">
+      <button id="btnStart">Oyuna Başla</button>
+      <button id="btnReset" class="ghost">Kaydı Sıfırla</button>
+    </div>
+    <p id="saveInfo" class="small"></p>
+  </div>
+</div>
+
+<div id="rankUp" class="overlay hidden">
+  <div class="panel rank">
+    <div class="big" id="ruBadge"></div>
+    <h2>RÜTBE ATLADIN!</h2>
+    <h1 id="ruName"></h1>
+    <p id="ruPerk"></p>
+    <p class="small">Devam etmek için tıkla</p>
+  </div>
+</div>
+
+<div id="upgradePanel" class="overlay hidden">
+  <div class="panel">
+    <h2>🔧 Garaj Terminali</h2>
+    <p class="small">Bakiye: <b id="upMoney"></b></p>
+    <div id="upList"></div>
+    <div class="btns"><button id="upClose">Kapat (Esc)</button></div>
+  </div>
+</div>
+
+<div id="pausePanel" class="overlay hidden">
+  <div class="panel">
+    <h2>⏸ Duraklatıldı</h2>
+    <div id="stats"></div>
+    <div class="btns">
+      <button id="btnResume">Devam Et</button>
+      <button id="btnMute" class="ghost">Ses: Açık</button>
+      <button id="btnReset2" class="ghost danger">Kaydı Sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<div id="touchUI" class="hidden">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div id="tBtns">
+    <button id="tHorn">📯</button>
+    <button id="tRun">Koş<br>Fren</button>
+    <button id="tE">E</button>
+  </div>
+</div>
+
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
