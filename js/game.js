@@ -324,44 +324,73 @@ const LIMIT = HALF + 18;
 //  MİNİBÜS
 // =====================================================================
 const van = { x: VAN_SPAWN.x, z: VAN_SPAWN.z, y: 0.2, heading: VAN_SPAWN.h, speed: 0, steer: 0, wheels: [], frontPivots: [] };
-const vanBodyMat = lam(RANKS[rankIndex()].color);
+const vanBodyMat = lam(RANKS[rankIndex()].color); // rütbe rengi: yan şerit
 {
+  // Kompakt panelvan (Courier tipi): eğimli kısa kaput, yüksek düz tavan, penceresiz yük bölümü
   const g = new THREE.Group();
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
-  add(new THREE.BoxGeometry(2.4, 2.5, 3.7), vanBodyMat, 0, 1.85, -0.75);
-  add(new THREE.BoxGeometry(2.4, 1.8, 1.6), vanBodyMat, 0, 1.5, 1.9);
-  add(new THREE.BoxGeometry(2.3, 0.45, 5.3), lam(0x2a2a2a), 0, 0.6, 0.1);
-  add(new THREE.BoxGeometry(2.42, 0.25, 0.3), lam(0x333333), 0, 0.75, 2.75);
-  const glass = lam(0x1d2b3a, { emissive: 0x0a1520 });
-  add(new THREE.BoxGeometry(2.2, 0.85, 0.06), glass, 0, 1.95, 2.71);
-  add(new THREE.BoxGeometry(2.44, 0.75, 1.0), glass, 0, 1.95, 2.0);
-  add(new THREE.BoxGeometry(0.04, 2.2, 0.04), lam(0x222222), 0, 1.85, -2.62);
+  const WID = 1.9;
+  // yan profil (x = ileri, y = yukarı) -> genişlik boyunca ekstrüzyon
+  const profile = (pts, width) => {
+    const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath();
+    return new THREE.ExtrudeGeometry(s, { depth: width, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 })
+      .rotateY(-Math.PI / 2).translate(width / 2, 0, 0);
+  };
+  const white = lam(0xf4f5f2);
+  add(profile([[-2.25, 0.42], [2.2, 0.42], [2.3, 0.62], [2.28, 0.95], [2.05, 1.12], [1.3, 1.3], [0.45, 1.98], [0.2, 2.05], [-2.15, 2.05], [-2.25, 1.95]], WID), white, 0, 0, 0);
+  // camlar (ön cam + ön kapı camları tek parça, gövdeden biraz geniş)
+  const glass = lam(0x1a2633, { emissive: 0x0a1520 });
+  add(profile([[1.27, 1.33], [0.5, 1.95], [-0.55, 1.95], [-0.55, 1.4], [0.35, 1.33]], WID + 0.02), glass, 0, 0, 0);
+  // B direği ve tavan çizgisi
+  add(new THREE.BoxGeometry(WID + 0.1, 0.72, 0.1), white, 0, 1.66, -0.6);
+  // siyah alt kaplama, tamponlar, çamurluk kaplamaları
+  const black = lam(0x232527);
+  add(new THREE.BoxGeometry(WID + 0.12, 0.32, 0.25), black, 0, 0.58, 2.28);
+  add(new THREE.BoxGeometry(WID + 0.12, 0.32, 0.22), black, 0, 0.58, -2.3);
+  add(new THREE.BoxGeometry(WID + 0.1, 0.16, 3.0), black, 0, 0.5, 0);
+  for (const [x, z] of [[1, 1.4], [-1, 1.4], [1, -1.4], [-1, -1.4]]) add(new THREE.BoxGeometry(0.06, 0.55, 1.05), black, x * (WID / 2 + 0.03), 0.72, z);
+  // ızgara + farlar
+  add(new THREE.BoxGeometry(1.0, 0.22, 0.08), black, 0, 0.92, 2.3);
   const hl = lam(0xffffff, { emissive: 0xfff2c0, emissiveIntensity: 0.4 });
-  add(new THREE.BoxGeometry(0.5, 0.3, 0.06), hl, 0.8, 1.0, 2.72); add(new THREE.BoxGeometry(0.5, 0.3, 0.06), hl, -0.8, 1.0, 2.72);
+  for (const sx of [-1, 1]) { const h = add(new THREE.BoxGeometry(0.42, 0.2, 0.3), hl, sx * 0.68, 1.0, 2.17); h.rotation.x = -0.35; h.rotation.y = sx * 0.25; }
+  // stoplar (arka köşelerde dikey)
   const tl = lam(0xaa0000, { emissive: 0xff0000, emissiveIntensity: 0.5 });
   van.tailMat = tl;
-  add(new THREE.BoxGeometry(0.3, 0.5, 0.06), tl, 1.0, 1.2, -2.63); add(new THREE.BoxGeometry(0.3, 0.5, 0.06), tl, -1.0, 1.2, -2.63);
-  const logo = textTexture(512, 192, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#f08c14'; x.fillRect(0, h - 26, w, 26); x.fillStyle = '#1d2b3a'; x.font = 'bold 84px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('📦 KARGO', w / 2, h / 2 - 10); });
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.2, 0.62, 0.06), tl, sx * 0.82, 1.3, -2.3);
+  // arka kapı çizgisi + kolu
+  add(new THREE.BoxGeometry(0.03, 1.5, 0.03), black, 0, 1.25, -2.3);
+  add(new THREE.BoxGeometry(0.25, 0.06, 0.05), black, 0.18, 1.25, -2.31);
+  // yan aynalar
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.22, 0.2, 0.12), black, sx * (WID / 2 + 0.12), 1.45, 1.1);
+  // kapı kolları
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.03, 0.05, 0.2), black, sx * (WID / 2 + 0.02), 1.25, 0.1);
+  // rütbe renginde yan şerit
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.02, 0.16, 4.35), vanBodyMat, sx * (WID / 2 + 0.045), 0.95, -0.02);
+  // yan logo (yük bölümü)
+  const logo = textTexture(512, 192, (x, w, h) => { x.fillStyle = '#f4f5f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2b3a'; x.font = 'bold 92px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('📦 KARGO', w / 2, h / 2 - 8); x.font = '28px sans-serif'; x.fillText('hızlı · güvenli · kapına', w / 2, h - 24); });
   const lm = new THREE.MeshLambertMaterial({ map: logo });
-  const l1 = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), lm); l1.position.set(1.215, 1.95, -0.75); l1.rotation.y = Math.PI / 2; g.add(l1);
-  const l2 = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), lm); l2.position.set(-1.215, 1.95, -0.75); l2.rotation.y = -Math.PI / 2; g.add(l2);
-  const wg = new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14).rotateZ(Math.PI / 2);
-  const wm = lam(0x151515);
-  for (const [x, z] of [[1.12, 1.75], [-1.12, 1.75], [1.12, -1.7], [-1.12, -1.7]]) {
-    const pivot = new THREE.Group(); pivot.position.set(x, 0.45, z); g.add(pivot);
+  const l1 = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.8), lm); l1.position.set(WID / 2 + 0.045, 1.5, -1.3); l1.rotation.y = Math.PI / 2; g.add(l1);
+  const l2 = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.8), lm); l2.position.set(-WID / 2 - 0.045, 1.5, -1.3); l2.rotation.y = -Math.PI / 2; g.add(l2);
+  const backLogo = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.45), lm); backLogo.position.set(0, 1.75, -2.33); backLogo.rotation.y = Math.PI; g.add(backLogo);
+  // tekerlekler
+  const wg = new THREE.CylinderGeometry(0.38, 0.38, 0.3, 16).rotateZ(Math.PI / 2);
+  const wm = lam(0x151515), rim = lam(0xb8bcc2);
+  for (const [x, z] of [[0.83, 1.4], [-0.83, 1.4], [0.83, -1.4], [-0.83, -1.4]]) {
+    const pivot = new THREE.Group(); pivot.position.set(x, 0.38, z); g.add(pivot);
     const w = new THREE.Mesh(wg, wm); w.castShadow = true; pivot.add(w);
-    const hub = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.25, 0.25), lam(0xaaaaaa)); w.add(hub);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.32, 10).rotateZ(Math.PI / 2), rim); w.add(hub);
+    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.36, 0.07), rim); w.add(spoke);
     van.wheels.push(w); if (z > 0) van.frontPivots.push(pivot);
   }
   const spot = new THREE.SpotLight(0xfff2d0, 0, 55, 0.6, 0.5, 1.2);
-  spot.position.set(0, 1.2, 2.8); spot.target.position.set(0, 0, 14); g.add(spot); g.add(spot.target);
+  spot.position.set(0, 1.0, 2.4); spot.target.position.set(0, 0, 14); g.add(spot); g.add(spot.target);
   van.spot = spot;
   van.mesh = g; scene.add(g);
 }
 const vanFwd = () => [Math.sin(van.heading), Math.cos(van.heading)];
 function vanLocal(lx, lz) { const c = Math.cos(van.heading), s = Math.sin(van.heading); return [van.x + lx * c + lz * s, van.z - lx * s + lz * c]; }
-const trunkPos = () => vanLocal(0, -3.5);
-const vanDoorPos = () => vanLocal(2.0, 1.6);
+const trunkPos = () => vanLocal(0, -3.0);
+const vanDoorPos = () => vanLocal(1.65, 0.6);
 
 // =====================================================================
 //  OYUNCU
@@ -619,7 +648,7 @@ function returnToCounter() { carrying.state = 'depot'; carrying = null; audio.lo
 function loadToVan() {
   carrying.state = 'van'; carrying.loaded = true; carrying = null; audio.load();
   const left = shift.packages.filter(p => p.state === 'depot').length;
-  if (left === 0 && shift.packages.every(p => p.state !== 'carried')) toast('Tüm paketler yüklendi. Minibüse bin ve yola çık!', 'good');
+  if (left === 0 && shift.packages.every(p => p.state !== 'carried')) toast('Tüm paketler yüklendi. Araca bin ve yola çık!', 'good');
 }
 function nearestVanPackage(x, z) {
   let best = null, bd = 1e9;
@@ -829,7 +858,7 @@ function computeAction() {
     return null;
   }
   if (nearCounter) {
-    if (!shift) return { label: `Vardiya al (${capacity()} paketlik minibüs)`, fn: startShift };
+    if (!shift) return { label: `Vardiya al (${capacity()} paketlik araç)`, fn: startShift };
     const left = shift.packages.filter(p => p.state === 'depot').length;
     if (left) return { label: `Paketi al (${shift.packages.length - left + 1}/${shift.packages.length})`, fn: takeFromCounter };
   }
@@ -837,7 +866,7 @@ function computeAction() {
     const p = nearestVanPackage(px, pz);
     return { label: `Bagajdan al: ${TYPES[p.type].icon} ${p.house.addr}`, fn: takeFromVan };
   }
-  if (nearDoor) return { label: 'Minibüse bin', fn: enterVan };
+  if (nearDoor) return { label: 'Araca bin', fn: enterVan };
   if (nearTerminal) return { label: 'Garaj terminali', fn: openUpgrades };
   return null;
 }
@@ -845,7 +874,7 @@ function objective() {
   const [tx, tz] = trunkPos(), [vx, vz] = vanDoorPos();
   if (!shift) return { x: COUNTER.x, z: COUNTER.z, text: carrying ? '' : '🏢 Depoya git, tezgahtan vardiya al' };
   if (carrying) {
-    if (!carrying.loaded) return { x: tx, z: tz, text: '📦 Paketi minibüsün bagajına yükle', trunk: true };
+    if (!carrying.loaded) return { x: tx, z: tz, text: '📦 Paketi aracın bagajına yükle', trunk: true };
     return { x: carrying.house.dx, z: carrying.house.dz, text: `🚪 Teslim et: ${carrying.house.addr} (${carrying.house.owner})` };
   }
   const total = shift.packages.length, atDepot = shift.packages.filter(p => p.state === 'depot').length;
@@ -854,7 +883,7 @@ function objective() {
   if (!p) return { x: COUNTER.x, z: COUNTER.z, text: '' };
   if (mode === 'drive') return { x: p.house.dx, z: p.house.dz, text: `🚐 Sür: ${p.house.addr}` };
   if (dist2(van.x, van.z, p.house.dx, p.house.dz) < 32) return { x: tx, z: tz, text: '📦 Bagajdan paketi al', trunk: true };
-  return { x: vx, z: vz, text: '🚐 Minibüse bin' };
+  return { x: vx, z: vz, text: '🚐 Araca bin' };
 }
 
 // =====================================================================
@@ -874,7 +903,7 @@ function updatePlayer(dt) {
     player.walk += dt * speed * 1.5;
   } else player.walk = lerp(player.walk, Math.round(player.walk / Math.PI) * Math.PI, 1 - Math.exp(-10 * dt));
   pushCircle(player, 0.45);
-  for (const oz of [1.3, -1.3]) { const [cx, cz] = vanLocal(0, oz); pushFromCircle(player, 0.45, cx, cz, 1.35); }
+  for (const oz of [1.15, -1.15]) { const [cx, cz] = vanLocal(0, oz); pushFromCircle(player, 0.45, cx, cz, 1.12); }
   for (const c of cars) pushFromCircle(player, 0.45, c.x, c.z, 1.6);
   player.y = lerp(player.y, groundY(player.x, player.z), 1 - Math.exp(-15 * dt));
   // animasyon
@@ -904,14 +933,14 @@ function updateVan(dt, driving) {
   van.x += fx * van.speed * dt; van.z += fz * van.speed * dt;
   // çarpışma
   let impact = 0, n = null;
-  for (const oz of [1.3, -1.3]) {
+  for (const oz of [1.15, -1.15]) {
     const [cx, cz] = vanLocal(0, oz); const c = { x: cx, z: cz };
-    const hit = pushCircle(c, 1.35);
+    const hit = pushCircle(c, 1.12);
     if (hit) { van.x += c.x - cx; van.z += c.z - cz; n = hit; }
   }
-  for (const car of cars) for (const oz of [1.3, -1.3]) {
+  for (const car of cars) for (const oz of [1.15, -1.15]) {
     const [cx, cz] = vanLocal(0, oz); const c = { x: cx, z: cz };
-    const hit = pushFromCircle(c, 1.35, car.x, car.z, 1.7);
+    const hit = pushFromCircle(c, 1.12, car.x, car.z, 1.7);
     if (hit) { van.x += c.x - cx; van.z += c.z - cz; n = hit; car.stopT = 2.5; if (Math.abs(van.speed) > 4 && !car.honked) { car.honked = true; audio.horn(); setTimeout(() => car.honked = false, 3000); } }
   }
   if (n) {
@@ -962,8 +991,8 @@ function updateCamera(dt) {
   if (mode === 'drive') {
     if (!drag) lookOffset = lerp(lookOffset, 0, 1 - Math.exp(-1.5 * dt));
     camYaw = angleLerp(camYaw, van.heading + lookOffset + (van.speed < -1 ? Math.PI : 0), 1 - Math.exp(-3.5 * dt));
-    const d = 11 + Math.abs(van.speed) * 0.12;
-    tx = van.x - Math.sin(camYaw) * d; tz = van.z - Math.cos(camYaw) * d; ty = van.y + 5 + Math.abs(van.speed) * 0.04;
+    const d = 9.5 + Math.abs(van.speed) * 0.12;
+    tx = van.x - Math.sin(camYaw) * d; tz = van.z - Math.cos(camYaw) * d; ty = van.y + 4.2 + Math.abs(van.speed) * 0.04;
     lx = van.x; ly = van.y + 1.8; lz = van.z;
   } else if (mode === 'foot') {
     tx = player.x - Math.sin(camYaw) * camDist; tz = player.z - Math.cos(camYaw) * camDist; ty = player.y + 3.2 + camDist * 0.22;
@@ -999,7 +1028,7 @@ function updateMarkers(obj, t) {
   counterIcon.rotation.y = t * 1.5; counterIcon.position.y = 3 + Math.sin(t * 3) * 0.25;
   // ok
   const ax = mode === 'drive' ? van.x : player.x, az = mode === 'drive' ? van.z : player.z;
-  const ay = mode === 'drive' ? van.y + 4.4 : player.y + 3.1;
+  const ay = mode === 'drive' ? van.y + 3.8 : player.y + 3.1;
   const dx = obj.x - ax, dz = obj.z - az, d = Math.hypot(dx, dz);
   arrow.visible = mode !== 'menu' && d > 6 && !!obj.text;
   arrow.position.set(ax, ay + Math.sin(t * 4) * 0.12, az);

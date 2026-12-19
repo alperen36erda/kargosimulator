@@ -7,7 +7,7 @@ Tarayıcıda çalışan, rütbe sistemli 3D kargo dağıtım oyunu (Three.js, ku
 ## Oynanış
 1. Depodaki tezgahtan **vardiya al**.
 2. Paketleri tek tek tezgahtan al, minibüsün **bagajına** yürüyüp yükle.
-3. Minibüse bin, şehirde işaretli **rastgele evlere** sür.
+3. Araca bin, şehirde işaretli **rastgele evlere** sür.
 4. Bagajdan doğru paketi al, kapıya götür, **teslim et**.
 
 Her vardiyada farklı evler (son teslim edilen evler tekrar seçilmez), farklı hava (güneşli / bulutlu / yağmurlu / sisli), farklı yol çalışmaları, gece-gündüz döngüsü, trafik ve rastgele olaylar (müşteri adres değiştirir) vardır.
@@ -18,7 +18,7 @@ Her vardiyada farklı evler (son teslim edilen evler tekrar seçilmez), farklı 
 ### Rütbeler
 🥉 Çaylak Kurye → 🥈 Kurye → 🥇 Kıdemli Kurye → 🎖️ Usta Kurye → 🏅 Bölge Sorumlusu → ⭐ Lojistik Şefi → 👑 Kargo Efsanesi
 
-Rütbe atladıkça minibüs kapasitesi, teslimat bölgesi, paket türleri ve kazanç artar. Depodaki **Garaj Terminali**'nden motor, süspansiyon ve bagaj rafı geliştirmesi alınır. İlerleme tarayıcıya (localStorage) kaydedilir.
+Rütbe atladıkça araç kapasitesi, teslimat bölgesi, paket türleri ve kazanç artar. Depodaki **Garaj Terminali**'nden motor, süspansiyon ve bagaj rafı geliştirmesi alınır. İlerleme tarayıcıya (localStorage) kaydedilir.
 
 ## Kontroller
 | | |
