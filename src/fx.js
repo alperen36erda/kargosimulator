@@ -1,7 +1,7 @@
 // Ortak malzeme eklentileri, prosedürel dokular
 import * as THREE from 'three';
 import { rng, clamp, lerp, smooth } from './util.js';
-export const U = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, uLamp: { value: null }, uRect: { value: new THREE.Vector4() }, uLampC: { value: new THREE.Color(1.0, .72, .42).multiplyScalar(5.5) }, uCloud: { value: 0 }, uNoise: { value: null }, uHour: { value: 9 }, uWind: { value: 1 }, uCam: { value: new THREE.Vector3() } };
+export const U = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: { value: 0 }, uLamp: { value: null }, uRect: { value: new THREE.Vector4() }, uLampC: { value: new THREE.Color(1.0, .72, .42).multiplyScalar(3.3) }, uCloud: { value: 0 }, uNoise: { value: null }, uHour: { value: 9 }, uWind: { value: 1 }, uCam: { value: new THREE.Vector3() } };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vFogP;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\n vFogP = mvPosition.xyz;\n#endif';
 C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying vec3 vFogP; uniform float fogNear; uniform float fogFar;\n#endif';
@@ -23,7 +23,7 @@ export function patch(mat, o = {}) {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.fr || ''}`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${o.fm || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fn || ''}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fe || ''}\n${o.noWet ? '' : 'float wU=uWet*smoothstep(.25,.85,inverseTransformDirection(normal,viewMatrix).y); roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.22),wU); diffuseColor.rgb*=mix(1.,.62,wU);'}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fe || ''}\n${o.noWet ? '' : 'float wU=uWet*smoothstep(.25,.85,inverseTransformDirection(normal,viewMatrix).y); roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.46),wU); diffuseColor.rgb*=mix(1.,.55,wU);'}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{ vec2 lu=(vWP.xz-uRect.xy)/uRect.zw; vec3 li=texture2D(uLamp,lu).r*uLampC*uNight; reflectedLight.indirectDiffuse+=li*BRDF_Lambert(material.diffuseColor)*${o.lampV || '1.'}; }\n${o.fl || ''}`);
     if (o.post) o.post(s); mat.userData.s = s;
   };
